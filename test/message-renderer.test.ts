@@ -1,6 +1,6 @@
 import {CustomMessageComponent, initTheme, type MessageRenderer, type Theme} from '@earendil-works/pi-coding-agent';
-import {getKeybindings, KeybindingsManager, setKeybindings, stripTerminalSequences, TUI_KEYBINDINGS, visibleWidth} from '@earendil-works/pi-tui';
-import {beforeAll, expect, it} from 'vitest';
+import {stripTerminalSequences, visibleWidth} from '@earendil-works/pi-tui';
+import {beforeAll, expect, it, vi} from 'vitest';
 import type {InboxItem} from '../src/inbox.ts';
 import {renderEventMessage} from '../src/message-renderer.ts';
 import {MESSAGE_TYPE} from '../src/pi-contract.ts';
@@ -22,7 +22,7 @@ function render(message: ReturnType<typeof batch>, expanded = false, width = 100
   component.setExpanded(expanded);
   return component.render(width);
 }
-const plain = (lines: string[]) => lines.map(stripTerminalSequences).join('\n');
+const plain = (lines: readonly string[]) => lines.map(stripTerminalSequences).join('\n');
 
 it('previews payloads and hidden counts, then expands the original message through Pi', () => {
   const message = batch(['first', 'second', 'third', 'hidden-payload'].map(event));
@@ -93,14 +93,14 @@ it('treats untrusted names and payloads as text and strips terminal commands fro
   expect(plain(render(message))).toContain('watch\\nspoofed');
 });
 
-it('uses the configured expansion shortcut', () => {
-  const original = getKeybindings();
-  try {
-    setKeybindings(new KeybindingsManager({...TUI_KEYBINDINGS,
-      'app.tools.expand': {defaultKeys: 'ctrl+o', description: 'Expand output'},
-    }, {'app.tools.expand': ['ctrl+e']}));
-    expect(plain(render(batch([event('value')])))).toContain('ctrl+e: full event data');
-  } finally { setKeybindings(original); }
+it('uses the expansion shortcut supplied by Pi', () => {
+  const message = batch([event('value')]);
+  const keyText = vi.fn(() => 'ctrl+e');
+  const component = new CustomMessageComponent(message, (_message, options, theme) =>
+    renderEventMessage(message, {...options, keyText}, theme)
+  );
+  expect(plain(component.render(100))).toContain('ctrl+e: full event data');
+  expect(keyText).toHaveBeenCalledWith('app.tools.expand');
 });
 
 it('lets Pi use its default renderer for messages without batch metadata', () => {
