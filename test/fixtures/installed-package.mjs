@@ -34,8 +34,9 @@ try {
   lock.version = consumerManifest.version;
   lock.packages[''] = consumerManifest;
   writeFileSync(join(consumer, 'package-lock.json'), JSON.stringify(lock));
+  const piPackages = ['@earendil-works/pi-coding-agent', '@earendil-works/pi-ai', '@earendil-works/pi-tui'];
   npm(['install', '--no-audit', '--no-fund', '--prefer-offline', join(consumer, archive.filename),
-    ...['@earendil-works/pi-coding-agent', '@earendil-works/pi-ai'].map(name => `${name}@${lock.packages[`node_modules/${name}`].version}`)], consumer);
+    ...piPackages.map(name => `${name}@${lock.packages[`node_modules/${name}`].version}`)], consumer);
   const resolver = join(consumer, 'resolve.mjs');
   writeFileSync(resolver, 'export const resolve = name => import.meta.resolve(name);');
   resolveInstalled = (await import(pathToFileURL(resolver).href)).resolve;

@@ -1,4 +1,4 @@
-import {keyText, type MessageRenderer} from '@earendil-works/pi-coding-agent';
+import {keyText as fallbackKeyText, type MessageRenderer} from '@earendil-works/pi-coding-agent';
 import {Box, Text, stripTerminalSequences, truncateToWidth} from '@earendil-works/pi-tui';
 import type {Observation} from './client.ts';
 import type {PiEventBatch} from './pi-contract.ts';
@@ -16,14 +16,15 @@ function warning(observation: Observation): string | undefined {
   return observation.status;
 }
 
-export const renderEventMessage: MessageRenderer<PiEventBatch> = (message, {expanded, outputPad}, theme) => {
+export const renderEventMessage: MessageRenderer<PiEventBatch> = (message, {expanded, outputPad, keyText = fallbackKeyText}, theme) => {
   const events = message.details?.events;
   if (!Array.isArray(events)) return;
   const box = new Box(outputPad, 1, text => theme.bg('customMessageBg', text));
   const component = {
     render(width: number) {
       box.setPaddingX(Math.min(outputPad, Math.max(0, Math.floor((width - 1) / 2))));
-      return box.render(width);
+      // Pi's coding agent 1.5.2 expects a mutable array from custom renderers.
+      return [...box.render(width)];
     },
     invalidate() { box.invalidate(); },
   };
