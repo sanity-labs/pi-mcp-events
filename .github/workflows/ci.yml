@@ -41,8 +41,8 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci --ignore-scripts
-      - name: Verify source install skips compilation
-        run: test ! -e dist
+      - name: Verify build-free Pi startup
+        run: node --test test/source-install.smoke.mjs
       - run: npm run validate
       - name: Audit all dependencies
         if: matrix.name == 'validate' && inputs.audit_scope == 'all'
