@@ -6,7 +6,7 @@ Read [The dream of real-time MCP (and what stands in the way)](https://www.sanit
 
 ## Get started
 
-Requires Node.js 24+, Pi, and an MCP server that supports Events.
+Requires Node.js 22.19.0 or later, Pi, and an MCP server that supports Events.
 
 ```sh
 pi install npm:@sanity-labs/pi-mcp-events
@@ -26,13 +26,13 @@ Replace the URL, then start Pi or run `/reload`. Ask Pi what events the server o
 
 ## Try the demo
 
-The included weather server simulates Harbor and Hilltop cycling through rain, storms, and recovery. Install from source and start it:
+The included weather server simulates Harbor and Hilltop cycling through rain, storms, and recovery. Install the dependencies and point Pi at the TypeScript entry to run the demo without a build:
 
 ```sh
 git clone https://github.com/sanity-labs/pi-mcp-events.git
 cd pi-mcp-events
-npm ci
-pi install "$PWD"
+npm ci --ignore-scripts
+pi install "$PWD/src/extension.ts"
 npm run dev:weather
 ```
 

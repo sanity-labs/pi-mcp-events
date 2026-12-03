@@ -21,7 +21,15 @@ concurrency:
 
 jobs:
   validate:
-    name: validate
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - node: 24.21.0
+            name: validate
+          - node: 22.19.0
+            name: validate (Node 22)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -30,13 +38,15 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24.21.0
+          node-version: ${{ matrix.node }}
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
+      - name: Verify source install skips compilation
+        run: test ! -e dist
       - run: npm run validate
       - name: Audit all dependencies
-        if: inputs.audit_scope == 'all'
+        if: matrix.name == 'validate' && inputs.audit_scope == 'all'
         run: npm audit --audit-level=high
       - name: Audit production dependencies
-        if: ${{ (inputs.audit_scope || 'production') == 'production' }}
+        if: ${{ matrix.name == 'validate' && (inputs.audit_scope || 'production') == 'production' }}
         run: npm audit --omit=dev --audit-level=high
