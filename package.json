@@ -30,7 +30,7 @@
     "release": "changeset publish"
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=22.19.0"
   },
   "dependencies": {
     "@modelcontextprotocol/client": "2.4.0",
@@ -49,7 +49,7 @@
     "@eslint/js": "10.0.1",
     "@modelcontextprotocol/node": "2.1.2",
     "@modelcontextprotocol/server": "2.4.0",
-    "@types/node": "26.6.6",
+    "@types/node": "22.19.21",
     "@typescript/native": "npm:typescript@7.0.2",
     "eslint": "10.15.0",
     "fast-check": "4.10.2",
