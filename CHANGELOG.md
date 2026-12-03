@@ -1,5 +1,11 @@
 # @sanity-labs/pi-mcp-events
 
+## 0.2.1
+
+### Patch Changes
+
+- ac5cfc8: Run Pi MCP Events on Node.js 22.19.0 or later. Load the extension directly from a source checkout without a build step.
+
 ## 0.2.0
 
 ### Minor Changes
